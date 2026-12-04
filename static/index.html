@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeliverCast AI — Interactive UI/UX Prototype</title>
+    <style>
+      :root {
+        --primary: #0284c7;
+        --primary-dark: #0369a1;
+        --bg-dark: #0f172a;
+        --bg-light: #f8fafc;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --warning: #d97706;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border: #cbd5e1;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background-color: #f1f5f9;
+        color: var(--text-main);
+        line-height: 1.5;
+      }
+
+      /* Top Navigation Bar (Consistent Design) */
+      header {
+        background-color: var(--bg-dark);
+        color: white;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #38bdf8;
+      }
+      .nav-tabs {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .tab-btn {
+        background: #1e293b;
+        color: #cbd5e1;
+        border: 1px solid #334155;
+        padding: 0.55rem 1rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+      }
+      .tab-btn:hover {
+        background: #334155;
+        color: white;
+      }
+      .tab-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: #38bdf8;
+      }
+
+      /* User Flow Stepper Bar */
+      .flow-bar {
+        max-width: 1150px;
+        margin: 1.25rem auto 0;
+        padding: 0.75rem 1.25rem;
+        background: white;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .flow-step {
+        font-weight: 600;
+      }
+      .flow-step.current {
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      /* Main Container */
+      main {
+        max-width: 1150px;
+        margin: 1.25rem auto 2.5rem;
+        padding: 0 1rem;
+      }
+      .screen {
+        display: none;
+        background: white;
+        border-radius: 0.85rem;
+        padding: 1.75rem;
+        border: 1px solid var(--border);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      }
+      .screen.active {
+        display: block;
+      }
+      .screen-header {
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .screen-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--bg-dark);
+      }
+      .owner-badge {
+        background: #e0f2fe;
+        color: #0369a1;
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      /* Form Grid & Inputs */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.25rem;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #334155;
+        display: flex;
+        justify-content: space-between;
+      }
+      .hint {
+        font-weight: 400;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+      input,
+      select {
+        padding: 0.65rem 0.85rem;
+        border: 1.5px solid var(--border);
+        border-radius: 0.5rem;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--primary);
+      }
+      input.invalid {
+        border-color: var(--danger);
+        background-color: #fef2f2;
+      }
+      .error-msg {
+        color: var(--danger);
+        font-size: 0.8rem;
+        font-weight: 600;
+        min-height: 1.1rem;
+      }
+
+      /* Alert Banner for Error Handling */
+      .alert-box {
+        margin-top: 1rem;
+        padding: 0.85rem 1.1rem;
+        border-radius: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: none;
+      }
+      .alert-error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #f87171;
+      }
+      .alert-info {
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fbbf24;
+        display: block;
+      }
+
+      /* Buttons */
+      .btn-row {
+        margin-top: 1.5rem;
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.8rem 1.6rem;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .btn-primary:hover {
+        background: var(--primary-dark);
+      }
+      .btn-secondary {
+        background: #e2e8f0;
+        color: #1e293b;
+        border: none;
+        padding: 0.8rem 1.3rem;
+        border-radius: 0.5rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      /* Screen 2: Result & Explanation Cards */
+      .result-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+      }
+      .eta-card {
+        padding: 1.75rem;
+        border-radius: 0.75rem;
+        text-align: center;
+        border: 2px solid var(--border);
+      }
+      .eta-card.delayed {
+        background: #fff1f2;
+        border-color: #f43f5e;
+      }
+      .eta-card.ontime {
+        background: #f0fdf4;
+        border-color: #22c55e;
+      }
+      .eta-value {
+        font-size: 2.75rem;
+        font-weight: 800;
+        margin: 0.5rem 0;
+      }
+      .status-pill {
+        display: inline-block;
+        padding: 0.4rem 1rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: white;
+        margin-top: 0.5rem;
+      }
+      .factor-item {
+        margin-bottom: 0.75rem;
+      }
+      .factor-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.88rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+      .bar-bg {
+        background: #e2e8f0;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 4px;
+      }
+      .explanation-box {
+        margin-top: 1.5rem;
+        padding: 1.25rem;
+        background: #f8fafc;
+        border-left: 5px solid var(--primary);
+        border-radius: 0.5rem;
+      }
+
+      /* Screen 3: Dispatch Cards */
+      .dispatch-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.25rem;
+        margin-top: 1rem;
+      }
+      .vehicle-card {
+        border: 2px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1.35rem;
+        text-align: center;
+        background: #f8fafc;
+      }
+      .vehicle-card.recommended {
+        border-color: var(--success);
+        background: #f0fdf4;
+      }
+
+      /* Screen 4: KPIs & Table */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .kpi-card {
+        padding: 1.1rem;
+        border-radius: 0.65rem;
+        border: 1.5px solid var(--border);
+        background: #f8fafc;
+        text-align: center;
+      }
+      .kpi-num {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-top: 0.25rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.75rem;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+      }
+      th {
+        background: #f1f5f9;
+        font-weight: 700;
+      }
+      .table-wrap { overflow-x: auto; }
+      @media (max-width: 600px) {
+        header { padding: 1rem; }
+        .screen { padding: 1rem; }
+        .brand { font-size: 1.1rem; }
+        .eta-value { font-size: 2.2rem; }
+        .btn-row button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        🛵 DeliverCast AI — Smart Delivery ETA & Dispatch System
+      </div>
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="showScreen(1)">
+          1. Order Input Form
+        </button>
+        <button class="tab-btn" onclick="showScreen(2)">
+          2. Prediction & Explanation
+        </button>
+        <button class="tab-btn" onclick="showScreen(3)">
+          3. Dispatch Recommender
+        </button>
+        <button class="tab-btn" onclick="showScreen(4)">
+          4. Analytics & ML Metrics
+        </button>
+      </div>
+    </header>
+
+    <div class="flow-bar">
+      <span><strong>Clear User Flow:</strong></span>
+      <span id="step1" class="flow-step current"
+        >Step 1: Input & Validate Order</span
+      >
+      ➡️
+      <span id="step2" class="flow-step"
+        >Step 2: View ETA & Delay Explanation</span
+      >
+      ➡️
+      <span id="step3" class="flow-step"
+        >Step 3: Optimize Vehicle Dispatch (What-If)</span
+      >
+      ➡️
+      <span id="step4" class="flow-step"
+        >Step 4: Monitor Dataset & Model KPIs</span
+      >
+    </div>
+
+    <main>
+      <!-- SCREEN 1: ORDER INPUT & VALIDATION -->
+      <section id="screen1" class="screen active">
+        <div class="screen-header">
+          <h2 class="screen-title">
+            Screen 1: Order Estimator & Real-Time Input Validation
+          </h2>
+          <span class="owner-badge">UI/UX & Frontend</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label
+              >Distance (km)
+              <span class="hint">[Valid: 0.5 – 20 km]</span></label
+            >
+            <input
+              type="number"
+              id="distance"
+              value="14.5"
+              step="0.1"
+              oninput="validateInputs()"
+            />
+            <div id="err-distance" class="error-msg"></div>
+          </div>
+
+          <div class="form-group">
+            <label
+              >Kitchen Prep Time (min)
+              <span class="hint">[Valid: 5 – 29 min]</span></label
+            >
+            <input
+              type="number"
+              id="prep_time"
+              value="20"
+              step="1"
+              oninput="validateInputs()"
+            />
+            <div id="err-prep" class="error-msg"></div>
+          </div>
+
+          <div class="form-group">
+            <label
+              >Courier Experience (years)
+              <span class="hint">[Valid: 0 – 9 yrs]</span></label
+            >
+            <input
+              type="number"
+              id="experience"
+              value="3"
+              step="0.5"
+              oninput="validateInputs()"
+            />
+            <div id="err-exp" class="error-msg"></div>
+          </div>
+
+          <div class="form-group">
+            <label
+              >Weather Condition
+              <span class="hint">[Required Dropdown]</span></label
+            >
+            <select id="weather">
+              <option value="Clear">Clear (Sunny)</option>
+              <option value="Rainy" selected>Rainy</option>
+              <option value="Foggy">Foggy</option>
+              <option value="Windy">Windy</option>
+              <option value="Snowy">Snowy</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label
+              >Traffic Congestion Level
+              <span class="hint">[Required]</span></label
+            >
+            <select id="traffic">
+              <option value="Low">Low Traffic</option>
+              <option value="Medium">Medium Traffic</option>
+              <option value="High" selected>High Traffic</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Time of Day <span class="hint">[Required]</span></label>
+            <select id="time_of_day">
+              <option value="Morning">Morning</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="Evening" selected>Evening (Peak)</option>
+              <option value="Night">Night</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label
+              >Assigned Vehicle Type
+              <span class="hint">[Current Selection]</span></label
+            >
+            <select id="vehicle">
+              <option value="Scooter">Scooter</option>
+              <option value="Bike">Motorbike (Bike)</option>
+              <option value="Car" selected>Car</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="global-error" class="alert-box alert-error">
+          ⚠️ Input Validation Error: Please fix the highlighted red fields
+          before running the prediction model.
+        </div>
+
+        <div class="alert-box alert-info">
+          🛡️ <strong>Input Validation & Error Handling Active:</strong> Try
+          typing a negative number (e.g. -5) or an out-of-range distance (e.g.
+          50 km) above to test real-time error blocking.
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="runPrediction()">
+            Predict Delivery Time (ETA) & Check Delay Risk ➡️
+          </button>
+          <button class="btn-secondary" onclick="loadSampleSafeOrder()">
+            Load Sample Safe Order (Fast)
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: PREDICTION & USER-FACING EXPLANATION -->
+      <section id="screen2" class="screen">
+        <div class="screen-header">
+          <h2 class="screen-title">
+            Screen 2: Prediction Output & User-Facing Explanation of Results
+          </h2>
+          <span class="owner-badge">UI/UX & Explainability</span>
+        </div>
+
+        <div class="result-grid">
+          <div id="eta-card-box" class="eta-card delayed">
+            <div style="font-weight: 700; color: #475569">
+              ESTIMATED DELIVERY TIME (LINEAR REGRESSION)
+            </div>
+            <div id="pred-minutes" class="eta-value" style="color: #be123c">
+              74.2 min
+            </div>
+            <div style="font-size: 0.88rem; color: #64748b">
+              Model Confidence Interval: Typical error: ± 6 minutes (MAE 6.02)
+            </div>
+            <div
+              id="status-badge"
+              class="status-pill"
+              style="background: #e11d48"
+            >
+              ⚠️ HIGH DELAY RISK (> 60 MIN) — Prob: 86%
+            </div>
+            <div id="pred-source" style="font-size: 0.75rem; color: #64748b; margin-top: 0.6rem"></div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom: 0.85rem; font-size: 1.05rem">
+              📊 Why this prediction? (impact compared with an average order)
+            </h3>
+            <div id="factors"></div>
+            <p style="font-size: 0.8rem; color: #64748b">Red bar = adds time, green bar = saves time.</p>
+          </div>
+        </div>
+
+        <div class="explanation-box">
+          <h4 style="margin-bottom: 0.4rem; color: #0f172a">
+            💬 User-Facing Plain-Language Explanation:
+          </h4>
+          <p id="plain-explanation">
+            This order is predicted to take
+            <strong>74.2 minutes</strong> (exceeding the 60-minute SLA limit)
+            primarily because it covers a long distance (<strong>14.5 km</strong
+            >) during <strong>High traffic</strong> and
+            <strong>Rainy weather</strong> using a <strong>Car</strong>. Click
+            below to open the Smart Dispatch Recommender and see how switching
+            to a Scooter or Bike can save time.
+          </p>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="showScreen(3)">
+            Open Smart Dispatch Recommender (What-If Simulation) ➡️
+          </button>
+          <button class="btn-secondary" onclick="showScreen(1)">
+            ⬅️ Edit Order Inputs
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: SMART DISPATCH RECOMMENDER -->
+      <section id="screen3" class="screen">
+        <div class="screen-header">
+          <h2 class="screen-title">
+            Screen 3: Smart Courier & Vehicle Dispatch Recommender (What-If)
+          </h2>
+          <span class="owner-badge">Backend & Recommender</span>
+        </div>
+
+        <p style="color: #475569; margin-bottom: 1rem">
+          DeliverCast simulates all 3 vehicle types for the current order (same
+          distance, weather, traffic and courier experience) and recommends the
+          fastest one.
+        </p>
+        <div id="dispatch-grid" class="dispatch-grid"></div>
+        <div class="alert-box alert-info" style="margin-top: 1rem">
+          ℹ️ Limitation: in our data the vehicle changes delivery time by only
+          1–2 minutes, so treat this as a guide, not a guarantee.
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="showScreen(4)">
+            View Analytics & Model Evaluation Dashboard ➡️
+          </button>
+          <button class="btn-secondary" onclick="showScreen(2)">
+            ⬅️ Back to Prediction Explanation
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: ANALYTICS & MODEL EVALUATION DASHBOARD -->
+      <section id="screen4" class="screen">
+        <div class="screen-header">
+          <h2 class="screen-title">
+            Screen 4: Dataset Analytics & Zero-Leakage Classical ML Benchmarks
+          </h2>
+          <span class="owner-badge">EDA & ML Benchmarks</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>Total Verified Orders</div>
+            <div class="kpi-num">1,000</div>
+          </div>
+          <div class="kpi-card">
+            <div>Mean / Median ETA</div>
+            <div class="kpi-num">56.7 / 55.5 min</div>
+          </div>
+          <div class="kpi-card">
+            <div>Best Regression R² / MAE</div>
+            <div class="kpi-num" style="color: #16a34a">78% / 6.02 min</div>
+          </div>
+          <div class="kpi-card">
+            <div>Delay Classifier Recall</div>
+            <div class="kpi-num" style="color: #7c3aed">83%</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.05rem; margin-bottom: 0.5rem">
+          1. Delivery Time Models vs. Baseline (20% unseen test set)
+        </h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Model</th><th>MAE (min)</th><th>R²</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr style="background: #fef2f2"><td><strong>Baseline (average)</strong></td><td>18.34</td><td>-0.01</td><td>Always predicts the average time</td></tr>
+            <tr style="background: #f0fdf4"><td><strong>Linear Regression</strong></td><td><strong>6.02</strong></td><td><strong>0.78</strong></td><td>Best model, used in this app</td></tr>
+            <tr><td><strong>Random Forest</strong></td><td>7.73</td><td>0.71</td><td>Tree-based comparison</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3 style="font-size: 1.05rem; margin: 1.5rem 0 0.5rem">
+          2. Late Order Models (more than 60 min): why Accuracy alone is not enough
+        </h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Model</th><th>Accuracy</th><th>Recall</th><th>Precision</th></tr></thead>
+          <tbody>
+            <tr style="background: #fef2f2"><td><strong>Baseline (always on time)</strong></td><td>0.58</td><td><strong>0.00 (catches no late order)</strong></td><td>0.00</td></tr>
+            <tr style="background: #f0fdf4"><td><strong>Logistic Regression</strong></td><td><strong>0.88</strong></td><td><strong>0.83</strong></td><td>0.87</td></tr>
+            <tr><td><strong>Random Forest</strong></td><td>0.84</td><td>0.73</td><td>0.86</td></tr>
+          </tbody>
+        </table></div>
+
+        <div class="explanation-box">
+          <h4 style="margin-bottom: 0.4rem">💬 What do these numbers mean?</h4>
+          <p><strong>MAE:</strong> the average mistake in minutes (lower is better). <strong>R²:</strong> how much of the change in delivery time the model explains (higher is better). <strong>Recall:</strong> of all really late orders, how many we caught. <strong>Precision:</strong> when we say "late", how often we are right.</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const MODEL = {"eta":{"intercept":59.8051,"num":{"Distance_km":[10.2059,5.7252,17.1782],"Preparation_Time_min":[16.95,7.2274,6.8444],"Courier_Experience_yrs":[4.675,2.8783,-2.0244]},"cat":{"Weather":{"Clear":-4.5656,"Foggy":2.1529,"Rainy":0.5171,"Snowy":4.6719,"Windy":-2.7764},"Traffic_Level":{"High":5.7951,"Low":-5.6618,"Medium":-0.1334},"Time_of_Day":{"Afternoon":-0.0984,"Evening":0.9027,"Morning":0.066,"Night":-0.8703},"Vehicle_Type":{"Bike":-0.2777,"Car":1.0443,"Scooter":-0.7666}},"avg":{"Weather":-1.6252,"Traffic_Level":-1.0615,"Time_of_Day":0.2032,"Vehicle_Type":-0.1548}},"delay":{"intercept":-0.2283,"num":{"Distance_km":[10.2059,5.7252,3.1878],"Preparation_Time_min":[16.95,7.2274,1.1879],"Courier_Experience_yrs":[4.675,2.8783,-0.3022]},"cat":{"Weather":{"Clear":-0.9285,"Foggy":0.4166,"Rainy":-0.2949,"Snowy":0.666,"Windy":-0.0105},"Traffic_Level":{"High":1.0087,"Low":-1.0007,"Medium":-0.1592},"Time_of_Day":{"Afternoon":-0.1158,"Evening":0.1387,"Morning":0.0069,"Night":-0.1811},"Vehicle_Type":{"Bike":-0.0376,"Car":-0.1015,"Scooter":-0.0122}},"avg":{"Weather":-0.394,"Traffic_Level":-0.245,"Time_of_Day":-0.0022,"Vehicle_Type":-0.043}}};
+      const LIMITS = {"distance": [0.5, 20], "prep_time": [5, 29], "experience": [0, 9]};
+      const $ = (id) => document.getElementById(id);
+      const sign = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + " min";
+      const ICON = { Scooter: "🛵", Bike: "🏍️", Car: "🚗" };
+      const NAME = { Scooter: "Scooter", Bike: "Motorbike (Bike)", Car: "Car" };
+      const FACTORS = [
+        ["Distance_km", "Route Distance"],
+        ["Preparation_Time_min", "Kitchen Preparation Time"],
+        ["Courier_Experience_yrs", "Courier Experience"],
+        ["Traffic_Level", "Traffic Level"],
+        ["Weather", "Weather Condition"],
+        ["Time_of_Day", "Time of Day"],
+        ["Vehicle_Type", "Vehicle Type"],
+      ];
+      const FIELDS = [
+        ["distance", "err-distance", "Distance", "km"],
+        ["prep_time", "err-prep", "Preparation time", "minutes"],
+        ["experience", "err-exp", "Courier experience", "years"],
+      ];
+
+      function showScreen(num) {
+        document.querySelectorAll(".screen").forEach((s, i) => s.classList.toggle("active", i + 1 === num));
+        document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i + 1 === num));
+        document.querySelectorAll(".flow-step").forEach((s, i) => s.classList.toggle("current", i + 1 === num));
+      }
+
+      function validateInputs() {
+        let ok = true;
+        for (const [id, errId, name, unit] of FIELDS) {
+          const el = $(id), v = parseFloat(el.value), [lo, hi] = LIMITS[id];
+          const bad = el.value.trim() === "" || isNaN(v) || v < lo || v > hi;
+          el.classList.toggle("invalid", bad);
+          $(errId).innerText = bad ? `${name} must be a number between ${lo} and ${hi} ${unit}.` : "";
+          if (bad) ok = false;
+        }
+        $("global-error").style.display = ok ? "none" : "block";
+        return ok;
+      }
+
+      function readOrder() {
+        return {
+          Distance_km: parseFloat($("distance").value),
+          Preparation_Time_min: parseFloat($("prep_time").value),
+          Courier_Experience_yrs: parseFloat($("experience").value),
+          Weather: $("weather").value,
+          Traffic_Level: $("traffic").value,
+          Time_of_Day: $("time_of_day").value,
+          Vehicle_Type: $("vehicle").value,
+        };
+      }
+
+      // Same math as the trained sklearn pipelines (scaling + one-hot + coefficients)
+      function linear(m, o) {
+        let total = m.intercept;
+        const parts = {};
+        for (const k in m.num) {
+          const [mu, sd, c] = m.num[k];
+          parts[k] = (c * (o[k] - mu)) / sd;
+          total += parts[k];
+        }
+        for (const k in m.cat) {
+          const c = m.cat[k][o[k]] ?? 0;
+          total += c;
+          parts[k] = c - (m.avg ? m.avg[k] : 0);
+        }
+        return { total, parts };
+      }
+      const etaOf = (o) => Math.max(8, linear(MODEL.eta, o).total);
+
+      function localPredict(o) {
+        const e = linear(MODEL.eta, o);
+        const risk = Math.min(99, Math.max(1, Math.round(100 / (1 + Math.exp(-linear(MODEL.delay, o).total)))));
+        const vehicles = {};
+        ["Scooter", "Bike", "Car"].forEach((v) => (vehicles[v] = etaOf({ ...o, Vehicle_Type: v })));
+        return { eta: Math.max(8, e.total), risk, parts: e.parts, vehicles };
+      }
+
+      // Ask the FastAPI backend; if it is offline, use the built-in copy of the model
+      const API = location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+      async function getPrediction(o) {
+        try {
+          const r = await fetch(API + "/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) });
+          if (!r.ok) throw new Error("API error " + r.status);
+          return { ...(await r.json()), source: "FastAPI backend" };
+        } catch (err) {
+          return { ...localPredict(o), source: "built-in model (backend offline)" };
+        }
+      }
+
+      function render(o, d) {
+        const e = { parts: d.parts };
+        const eta = d.eta;
+        const risk = d.risk;
+        const delayed = risk >= 50;
+        $("pred-source").innerText = "Prediction source: " + d.source;
+
+        $("eta-card-box").className = "eta-card " + (delayed ? "delayed" : "ontime");
+        $("pred-minutes").innerText = eta.toFixed(1) + " min";
+        $("pred-minutes").style.color = delayed ? "#be123c" : "#15803d";
+        $("status-badge").style.background = delayed ? "#e11d48" : "#16a34a";
+        $("status-badge").innerText = delayed
+          ? `⚠️ HIGH DELAY RISK (> 60 MIN) — Risk: ${risk}%`
+          : `✅ ON-TIME DELIVERY (<= 60 MIN) — Delay Risk: ${risk}%`;
+
+        const maxAbs = Math.max(...FACTORS.map(([k]) => Math.abs(e.parts[k])), 1);
+        $("factors").innerHTML = FACTORS.map(([k, label]) => {
+          const v = e.parts[k];
+          return `<div class="factor-item"><div class="factor-header"><span>${label}</span><span>${sign(v)}</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${(Math.abs(v) / maxAbs) * 100}%;background:${v >= 0 ? "#dc2626" : "#16a34a"}"></div></div></div>`;
+        }).join("");
+
+        const top = FACTORS.filter(([k]) => e.parts[k] > 0.5).sort((a, b) => e.parts[b[0]] - e.parts[a[0]]).slice(0, 2).map(([, l]) => l.toLowerCase());
+        const why = top.length ? ` The biggest time adders are: <strong>${top.join("</strong> and <strong>")}</strong>.` : "";
+        $("plain-explanation").innerHTML = delayed
+          ? `This order is predicted to take about <strong>${eta.toFixed(1)} minutes</strong> with a <strong>${risk}%</strong> risk of passing the 60-minute limit.${why} Open Screen 3 to compare vehicles.`
+          : `Good news! This order is predicted to take about <strong>${eta.toFixed(1)} minutes</strong>, with only a <strong>${risk}%</strong> risk of passing the 60-minute limit.${why}`;
+
+        renderDispatch(o, d.vehicles);
+      }
+
+      function renderDispatch(o, vehicles) {
+        const res = ["Scooter", "Bike", "Car"].map((v) => ({ v, t: vehicles[v] }));
+        const best = [...res].sort((a, b) => a.t - b.t)[0];
+        const cur = res.find((r) => r.v === o.Vehicle_Type);
+        $("dispatch-grid").innerHTML = res.map((r) => {
+          const isBest = r.v === best.v, isCur = r.v === o.Vehicle_Type, diff = r.t - cur.t;
+          const note = (isCur ? "Currently assigned vehicle." : `${Math.abs(diff).toFixed(1)} min ${diff < 0 ? "faster" : "slower"} than the current ${NAME[o.Vehicle_Type]}.`)
+            + (r.t > 60 ? " Above the 60-minute limit." : " Within the 60-minute limit.");
+          return `<div class="vehicle-card ${isBest ? "recommended" : ""}">
+            <div style="font-weight:700;color:${isBest ? "#166534" : "#475569"}">${isBest ? "✅ RECOMMENDED OPTION" : "ALTERNATIVE"}</div>
+            <h3 style="margin:0.4rem 0">${ICON[r.v]} ${NAME[r.v]}</h3>
+            <div style="font-size:2rem;font-weight:800;margin:0.5rem 0;color:${r.t > 60 ? "#dc2626" : "#16a34a"}">${r.t.toFixed(1)} min</div>
+            <p style="font-size:0.85rem;color:#334155;margin-bottom:1rem">${note}</p>
+            <button class="${isBest ? "btn-primary" : "btn-secondary"}" style="width:100%" onclick="applyDispatch('${r.v}')">${isCur ? "Keep " : "Assign "}${NAME[r.v]}</button></div>`;
+        }).join("");
+      }
+
+      async function runPrediction() {
+        if (!validateInputs()) {
+          $("global-error").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        try {
+          const o = readOrder();
+          render(o, await getPrediction(o));
+          showScreen(2);
+        } catch (err) {
+          console.error(err);
+          $("global-error").innerText = "⚠️ Something went wrong while predicting. Please check the inputs and try again.";
+          $("global-error").style.display = "block";
+        }
+      }
+
+      function loadSampleSafeOrder() {
+        $("distance").value = 5.5;
+        $("prep_time").value = 12;
+        $("experience").value = 6;
+        $("weather").value = "Clear";
+        $("traffic").value = "Low";
+        $("time_of_day").value = "Morning";
+        $("vehicle").value = "Scooter";
+        validateInputs();
+      }
+
+      function applyDispatch(vehicleType) {
+        $("vehicle").value = vehicleType;
+        runPrediction();
+      }
+
+      // Link each label to its input (better usability) and show real results on first load
+      document.querySelectorAll(".form-group").forEach((g) => {
+        const lab = g.querySelector("label"), inp = g.querySelector("input,select");
+        if (lab && inp) lab.setAttribute("for", inp.id);
+      });
+      getPrediction(readOrder()).then((d) => render(readOrder(), d));
+    </script>
+  </body>
+</html>
